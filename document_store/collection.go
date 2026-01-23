@@ -6,7 +6,7 @@ type CollectionConfig struct {
 
 type Collection struct {
 	CollectionConfig
-	data map[string]*Document
+	Data map[string]*Document
 }
 
 func (s *Collection) Put(doc Document) {
@@ -21,33 +21,33 @@ func (s *Collection) Put(doc Document) {
 	}
 
 	if newDocKey, isString := keyField.Value.(string); isString {
-		s.data[newDocKey] = &doc
+		s.Data[newDocKey] = &doc
 	}
 
 }
 
 func (s *Collection) Get(key string) (*Document, bool) {
-	document, ok := s.data[key]
+	document, ok := s.Data[key]
 
 	return document, ok
 }
 
 func (s *Collection) Delete(key string) bool {
-	_, ok := s.data[key]
+	_, ok := s.Data[key]
 
 	if !ok {
 		return false
 	}
 
-	delete(s.data, key)
+	delete(s.Data, key)
 
 	return true
 }
 
 func (s *Collection) List() []Document {
-	listOfDocuments := make([]Document, 0, len(s.data))
+	listOfDocuments := make([]Document, 0, len(s.Data))
 
-	for _, doc := range s.data {
+	for _, doc := range s.Data {
 		listOfDocuments = append(listOfDocuments, *doc)
 	}
 

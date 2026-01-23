@@ -1,43 +1,56 @@
 package main
 
+import (
+	"fmt"
+	"lesson3/document_store"
+)
+
 func main() {
-	/*
+	store := document_store.NewStore()
+
+	store.CreateCollection("prime", &document_store.CollectionConfig{PrimaryKey: "primary_doc"})
+
+	if collection, ok := store.GetCollection("prime"); ok {
 		documentOne := &document_store.Document{
 			Fields: map[string]document_store.DocumentField{
-				"key":  {Type: document_store.DocumentFieldTypeString, Value: "DOC"},
-				"info": {Type: document_store.DocumentFieldTypeString, Value: "Info"},
+				"primary_doc": {Type: document_store.DocumentFieldTypeString, Value: "DOC"},
+				"info":        {Type: document_store.DocumentFieldTypeString, Value: "Info"},
 			},
 		}
 
 		documentTwo := &document_store.Document{
 			Fields: map[string]document_store.DocumentField{
-				"key":  {Type: document_store.DocumentFieldTypeNumber, Value: 5},
-				"info": {Type: document_store.DocumentFieldTypeString, Value: "InfoNum"},
+				"not_matched_config": {Type: document_store.DocumentFieldTypeString, Value: "INDEX"},
+				"info":               {Type: document_store.DocumentFieldTypeString, Value: "InfoNum"},
 			},
 		}
 
-		// Put document
-		document_store.Put(documentOne)
+		collection.Put(*documentOne)
 
-		// Get document by key
-		keyDoc := "DOC"
+		collection.Put(*documentTwo)
 
-		if fetchedDoc, ok := document_store.Get(keyDoc); ok {
-			jsonMap, _ := json.Marshal(fetchedDoc)
-			fmt.Println("Document by key", keyDoc, ":", string(jsonMap))
+		// Only 1 record map
+		fmt.Println("Only one document stored in this collection: ")
+		fmt.Println(collection.List())
+
+		// Get
+		if foundDoc, isDocExist := collection.Get("DOC"); isDocExist {
+			fmt.Println("Document by primary key from collection config DOC: ")
+			fmt.Println(foundDoc)
 		}
 
-		fmt.Println("Length before adding number key doc:", len(document_store.List()))
-
-		document_store.Put(documentTwo)
-
-		fmt.Println("Length after adding number key doc:", len(document_store.List()))
-
-		// Delete by key
-		if document_store.Delete(keyDoc) {
-			fmt.Println("Document by key", keyDoc, "deleted")
+		// Delete
+		if isDeleted := collection.Delete("DOC"); isDeleted {
+			fmt.Println("Document deleted from collection by key DOC")
 		}
 
-		fmt.Println("Length after deleting number key doc:", len(document_store.List()))
-	*/
+		fmt.Println("Collection is empty now:")
+		fmt.Println(len(collection.List()))
+
+		// Delete collection from store
+		if isCollectionDeleted := store.DeleteCollection("prime"); isCollectionDeleted {
+			fmt.Println("Collection deleted from store:")
+			fmt.Println(len(store.Storage))
+		}
+	}
 }

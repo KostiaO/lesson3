@@ -5,7 +5,9 @@ type Store struct {
 }
 
 func NewStore() *Store {
-	return &Store{}
+	return &Store{
+		Storage: make(map[string]*Collection),
+	}
 }
 
 func (s *Store) CreateCollection(name string, cfg *CollectionConfig) (bool, *Collection) {
@@ -13,7 +15,9 @@ func (s *Store) CreateCollection(name string, cfg *CollectionConfig) (bool, *Col
 		return false, nil
 	}
 
-	newCollection := &Collection{}
+	newCollection := &Collection{
+		Data: make(map[string]*Document),
+	}
 
 	newCollection.PrimaryKey = cfg.PrimaryKey
 
